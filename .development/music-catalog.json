@@ -591,6 +591,19 @@
     "link": "https://open.spotify.com/album/4ASnhnwrDU1A6FvpZY0x9T",
     "linkLabel": "Listen now",
     "label": "NEW RELEASE",
-    "showBanner": false
+    "showBanner": false,
+    "showMarker": false
+  },
+  "upcomingRelease": {
+    "anchor": "sdlc-12",
+    "title": "SDLC_12",
+    "status": "December 21",
+    "showBanner": true,
+    "artwork": {
+      "src": "/assets/music/sdlc-12-arte.jpg",
+      "alt": "Artwork for the upcoming album SDLC_12",
+      "width": 720,
+      "height": 1092
+    }
   }
 }

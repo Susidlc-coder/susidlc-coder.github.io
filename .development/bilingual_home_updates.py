@@ -29,7 +29,11 @@ def update_bilingual(root, catalog=None, check=False):
             if item is None:
                 continue
             url = item['url'] if key == 'poems' else '/' + lang + item['url']
-            if not (root / url.lstrip('/') / 'index.html').is_file():
+            route, _, anchor = url.partition('#')
+            target = root / route.lstrip('/')
+            if target.is_dir():
+                target = target / 'index.html'
+            if not target.is_file() or (anchor and f'id="{anchor}"' not in target.read_text()):
                 raise ValueError('Missing update destination: ' + url)
             title = item.get('titleEn', item['title']) if english else item['title']
             subtitle = item.get('subtitleEn', item.get('subtitle')) if english else item.get('subtitle')

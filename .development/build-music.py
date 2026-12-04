@@ -36,7 +36,10 @@ def header():
     return '''<a class="skip" href="#main">Skip to content</a><header class="header"><a class="brand" href="/index.html" aria-label="Susidlc World, home"><span class="brand-portrait"><img src="/assets/doll-detail.webp" alt="" width="31" height="42"></span><span>susidlc<span class="brand-world">WORLD</span></span></a><button class="menu-toggle" aria-expanded="false" aria-controls="navigation">Explore <span>＋</span></button><nav id="navigation" aria-label="Main navigation"><a href="/music.html" aria-current="page">Música</a><a href="/quiz">Poemas</a><a href="/pan-de-cada-dia/">Pan de Cada Día</a><a href="/morpheus/">Morpheus</a></nav><button class="light-toggle" aria-pressed="false" aria-label="Switch to evening light"><span class="light-orb"></span><span data-light-label>Daylight</span></button></header>'''
 
 def page(title, description, route, image, content, data, structured):
-    discovery_style = '<link rel="stylesheet" href="/assets/music-discovery.css?v=20261111-discovery-1">' if route == '/music.html' else ''
+    discovery_style = (
+        '<link rel="stylesheet" href="/assets/music-discovery.css?v=20261111-discovery-1">'
+        '<link rel="stylesheet" href="/assets/sdlc-release.css?v=20261204">'
+    ) if route == '/music.html' else ''
     schema = json.dumps(structured, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -59,21 +62,30 @@ def discovery_link():
 
 def main_page(data, manifest):
     content = f'''<section class="page-intro music-intro wrap"><p class="eyebrow">01 / THE LISTENING ROOM</p><h1><span>001-SDLC</span><em>_music</em></h1>
-{discovery_link()}<div class="intro-line"><p>Cinematic and experimental music for listeners, filmmakers, movement artists, and visual storytellers. Available worldwide for original scores, licensing, and creative collaboration.</p></div></section>'''
-    upcoming = data.get('latestRelease') or data.get('upcoming')
+{discovery_link()}</section>'''
+    latest = data.get('latestRelease') or {}
+    upcoming = data.get('upcomingRelease')
+    if not upcoming or not upcoming.get('showBanner', True):
+        upcoming = latest or data.get('upcoming')
     if upcoming and upcoming.get('showBanner', True):
-        art = f'<div class="upcoming-art">{picture(upcoming["cover"], upcoming["coverAlt"], manifest, True, "(max-width: 720px) 158px, 195px")}</div>' if upcoming.get('cover') else ''
+        art = ''
+        if upcoming.get('artwork'):
+            image = upcoming['artwork']
+            art = f'<div class="upcoming-art"><picture><img src="{esc(image["src"])}" alt="{esc(image["alt"])}" width="{int(image["width"])}" height="{int(image["height"])}" loading="eager" decoding="async" fetchpriority="high"></picture></div>'
+        elif upcoming.get('cover'):
+            art = f'<div class="upcoming-art">{picture(upcoming["cover"], upcoming["coverAlt"], manifest, True, "(max-width: 720px) 158px, 195px")}</div>'
+        anchor = f' id="{esc(upcoming["anchor"])}"' if upcoming.get('anchor') else ''
         button = external(upcoming['link'], upcoming['linkLabel'], 'spotify-button release-listen', icon=True) if upcoming.get('link') and upcoming.get('linkLabel') else ''
         title = esc(upcoming['title'])
         if upcoming.get('subtitle') and upcoming['title'].endswith(upcoming['subtitle']):
             title = esc(upcoming['title'][:-len(upcoming['subtitle'])].strip()) + ' <em>' + esc(upcoming['subtitle']) + '</em>'
-        content += f'''<section class="upcoming-release wrap" aria-labelledby="upcoming-title"><div class="upcoming-copy"><p class="eyebrow release-label">{esc(upcoming.get("label", "UPCOMING ALBUM"))}</p><h2 id="upcoming-title">{title}</h2><p class="upcoming-status">{esc(upcoming['status'])}</p>{button}</div>{art}</section>'''
+        content += f'''<section{anchor} class="upcoming-release wrap" aria-labelledby="upcoming-title"><div class="upcoming-copy"><p class="eyebrow release-label">{esc(upcoming.get("label", "UPCOMING ALBUM"))}</p><h2 id="upcoming-title">{title}</h2><p class="upcoming-status">{esc(upcoming['status'])}</p>{button}</div>{art}</section>'''
     order = data.get('collectionOrder', [a['id'] for a in data['albums']])
     albums = sorted(data['albums'], key=lambda a: order.index(a['id']) if a['id'] in order else len(order))
     cards = []
     for album in albums:
         card_meta = str(len(album['tracks'])) + ' tracks'
-        is_latest = album['id'] == data.get('latestRelease', {}).get('id')
+        is_latest = album['id'] == latest.get('id') and latest.get('showMarker', True)
         release_marker = '<span class="release-marker" aria-hidden="true"></span>' if is_latest else ''
         card_label = 'Explore ' + album['title'] + (', new release' if is_latest else '')
         card_subtitle = f'<span class="album-subtitle">{esc(album["subtitle"])}</span>' if album.get('subtitle') else '<span class="album-subtitle" aria-hidden="true"></span>'

@@ -1,0 +1,60 @@
+#sdlc-12 {
+  background: #fff2cc;
+  color: #38271f;
+  grid-template-columns: minmax(0, 1fr) clamp(7.25rem, 28%, 21rem);
+  min-height: 0;
+}
+#sdlc-12 .upcoming-copy {
+  grid-template-columns: 1fr;
+  gap: .25rem;
+  padding: .55rem clamp(1rem, 3vw, 2rem);
+}
+#sdlc-12 .upcoming-copy h2 {font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.05}
+#sdlc-12 .release-label, #sdlc-12 .upcoming-status, #sdlc-12 h2 {color: #38271f; margin: 0}
+#sdlc-12 .upcoming-art {
+  min-height: 0;
+  padding: 4px 0;
+  display: grid;
+  place-items: center;
+  background: #301f15;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+#sdlc-12 .upcoming-art::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+  background: url("music/sdlc-12-arte.jpg") center 42% / cover;
+  filter: blur(12px);
+  opacity: .65;
+}
+#sdlc-12 .upcoming-art picture {width: clamp(5.25rem, 10vw, 6.375rem); display: block}
+#sdlc-12 .upcoming-art img {
+  display: block; width: 100%; height: auto; aspect-ratio: 1;
+  object-fit: cover; object-position: 50% 32%;
+  outline: 1px solid #fff2cc55; outline-offset: -1px;
+}
+@media (min-width: 721px) {
+  #sdlc-12 {position: relative}
+  #sdlc-12 .upcoming-status {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(.95rem, 1.4vw, 1.125rem);
+    white-space: nowrap;
+  }
+}
+
+.music-page .music-discovery {
+  background-image: linear-gradient(115deg,
+    #2b201a 0%, #413026 28%, #785942 50%, #483428 72%, #2d211b 100%);
+}
+
+.music-page .discovery-question {
+  line-height: 1.16;
+  padding: 0 .09em .12em 0;
+  margin: 0 -.09em -.12em 0;
+}
