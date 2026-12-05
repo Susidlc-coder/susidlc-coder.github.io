@@ -1,12 +1,19 @@
 {
+  "editionOrder": [
+    "music",
+    "panDeCadaDia",
+    "morpheus",
+    "poems"
+  ],
   "music": {
     "source": "custom",
     "title": "SDLC_12",
-    "subtitle": "· Próximo álbum",
-    "subtitleEn": "· Upcoming album",
+    "subtitle": "Próximo álbum",
+    "subtitleEn": "Upcoming album",
     "url": "/music.html#sdlc-12",
     "badge": "21 de diciembre",
-    "badgeEn": "December 21"
+    "badgeEn": "December 21",
+    "image": "/assets/music/sdlc-12-arte.jpg"
   },
   "poems": {
     "title": "¿Cómo estás hoy?",
@@ -16,17 +23,18 @@
     "badgeEn": "Take the test"
   },
   "panDeCadaDia": {
-    "title": "Segunda Morada · Capítulo único",
-    "titleEn": "Second Dwelling · Single chapter",
+    "title": "Nuevo video",
+    "titleEn": "New video",
     "url": "/pan-de-cada-dia/las-moradas/segunda-morada/capitulo-1/",
-    "badge": "Nuevo video",
-    "badgeEn": "New video"
+    "badge": "Castillo interior - Segunda morada",
+    "badgeEn": "Interior Castle - Second Dwelling"
   },
   "morpheus": {
     "title": "Atlas y galerías",
     "titleEn": "Atlas & galleries",
     "url": "/morpheus/",
     "badge": "Nueva sección",
-    "badgeEn": "New section"
+    "badgeEn": "New section",
+    "newSection": true
   }
 }

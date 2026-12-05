@@ -4,30 +4,52 @@ import re
 from pathlib import Path
 
 
+SECTIONS = {
+    'music': ('Música', 'Music', '', '/assets/music/covers/sdlc-10-320.webp'),
+    'panDeCadaDia': ('Pan de Cada Día', 'Daily Bread', 'lavender', '/assets/home-pan-480.webp'),
+    'morpheus': ('Morpheus', 'Morpheus', 'teal', '/assets/morpheus/terrain-map.webp'),
+    'poems': ('Poemas', 'Poems', 'rose', '/assets/home-fibonacci-gold.svg'),
+}
+
+
+def localized(item, key, lang):
+    return item.get(key + 'En', item.get(key, '')) if lang == 'en' else item.get(key, '')
+
+
 def update_bilingual(root, catalog=None, check=False):
     root = Path(root)
     updates = json.loads((root / '.development/site-updates.json').read_text())
-    catalog = catalog or json.loads((root / '.development/music-catalog.json').read_text())
     music = updates['music']
     if music['source'] == 'latestRelease':
-        album = next(a for a in catalog['albums'] if a['id'] == catalog['latestRelease']['id'])
-        music = {**music, **album, 'url': '/music/' + album['slug'] + '/'}
+        catalog = catalog or json.loads((root / '.development/music-catalog.json').read_text())
+        release = catalog['latestRelease']
+        album = next(a for a in catalog['albums'] if a['id'] == release['id'])
+        covers = json.loads((root / '.development/music-cover-manifest.json').read_text())
+        music = {
+            'title': ' '.join(filter(None, (album['title'], album.get('subtitle')))),
+            'badge': music.get('status', 'Último álbum'),
+            'badgeEn': music.get('statusEn', 'Latest album'),
+            'image': covers[album['cover']]['webp'][0]['src'],
+            'url': '/music/' + album['slug'] + '/',
+        }
     elif music['source'] != 'custom':
         raise ValueError('Unknown music update source')
+    updates['music'] = music
+
+    order = updates.get('editionOrder', list(SECTIONS))
+    keys = [key for key in SECTIONS if updates.get(key)]
+    if len(set(order)) != len(order) or set(order) - SECTIONS.keys() or set(keys) - set(order):
+        raise ValueError('Edition order must list each active section once')
 
     for lang in ('es', 'en'):
-        english = lang == 'en'
-        heading = 'Updates' if english else 'Novedades'
-        sections = [
-            ('music', 'Music' if english else 'Música', music),
-            ('poems', 'Poems' if english else 'Poemas', updates.get('poems')),
-            ('pan', 'Pan de Cada Día', updates['panDeCadaDia']),
-            ('morpheus', 'Morpheus', updates.get('morpheus')),
-        ]
+        heading = 'Updates' if lang == 'en' else 'Novedades'
         links = []
-        for key, label, item in sections:
-            if item is None:
+        for key in order:
+            item = updates.get(key)
+            if not item:
                 continue
+            label_es, label_en, color, fallback_image = SECTIONS[key]
+            label = label_en if lang == 'en' else label_es
             url = item['url'] if key == 'poems' else '/' + lang + item['url']
             route, _, anchor = url.partition('#')
             target = root / route.lstrip('/')
@@ -35,34 +57,28 @@ def update_bilingual(root, catalog=None, check=False):
                 target = target / 'index.html'
             if not target.is_file() or (anchor and f'id="{anchor}"' not in target.read_text()):
                 raise ValueError('Missing update destination: ' + url)
-            title = item.get('titleEn', item['title']) if english else item['title']
-            subtitle = item.get('subtitleEn', item.get('subtitle')) if english else item.get('subtitle')
-            title_html = html.escape(title)
-            if subtitle:
-                separator = ' ' if key == 'music' else ' · '
-                title_html += separator + '<em>' + html.escape(subtitle) + '</em>'
-            badge = item.get('badgeEn', item.get('badge')) if english else item.get('badge')
-            badge_html = ''
-            if badge:
-                text = html.escape(badge)
-                if key == 'morpheus':
-                    badge_html = f'<span class="update-ribbon"><span>{text}</span></span>'
-                else:
-                    badge_html = f'<span class="update-badge">{text}</span>'
+            image = item.get('image', fallback_image)
+            if not image.startswith('/assets/') or not (root / image.lstrip('/')).is_file():
+                raise ValueError('Missing update thumbnail: ' + image)
+            title = localized(item, 'title', lang)
+            subtitle = localized(item, 'subtitle', lang)
+            badge = localized(item, 'badge', lang)
+            metadata = ' · '.join(filter(None, (subtitle, badge)))
+            meta_class = 'meta new-section' if item.get('newSection') else 'meta'
             links.append(
-                f'<a class="home-update home-update-{key}" href="{html.escape(url, quote=True)}">'
-                f'<span class="update-label">{label}</span><span class="update-title">{title_html}</span>{badge_html}</a>'
+                f'<a class="{color}" href="{html.escape(url)}">'
+                f'<img class="thumb" alt="" src="{html.escape(image)}">'
+                f'<span class="words"><span class="label">{label}</span>'
+                f'<span class="title">{html.escape(title)}</span>'
+                f'<span class="{meta_class}">{html.escape(metadata)}</span></span></a>'
             )
 
-        lines = '\n'.join(links)
-        block = f'''<!-- HOME UPDATES START -->
-<div class="home-updates" role="navigation" aria-label="{heading}">
-<span class="updates-heading" aria-hidden="true">{heading}</span>
-<div class="update-lines">
-{lines}
-</div>
-</div>
-<!-- HOME UPDATES END -->'''
+        block = (
+            '<!-- HOME UPDATES START -->\n'
+            f'<section id="updates" lang="{lang}" class="digest edition" aria-label="{heading}">'
+            f'<div class="head"><h2>{heading}</h2></div><div class="items">'
+            + ''.join(links) + '</div></section>\n<!-- HOME UPDATES END -->'
+        )
         path = root / lang / 'index.html'
         current = path.read_text()
         page, count = re.subn(r'<!-- HOME UPDATES START -->.*?<!-- HOME UPDATES END -->', lambda _: block, current, flags=re.S)

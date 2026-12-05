@@ -25,7 +25,7 @@ def render(lang):
       <div class="world-footer-destinations" role="navigation" aria-label="{'Footer' if en else 'Pie de página'}">
         <div><a href="/{lang}/music.html">{'Music' if en else 'Música'}</a>{instagram('susidlc')}</div>
         <span aria-hidden="true">|</span>
-        <div><a href="/{lang}/pan-de-cada-dia/">Pan de Cada Día</a>{instagram('pandecadadia95')}</div>
+        <div><a href="/{lang}/pan-de-cada-dia/">{"Daily Bread" if en else "Pan de Cada Día"}</a>{instagram('pandecadadia95')}</div>
       </div>
       <div class="world-footer-contact">
         <span>{'Contact' if en else 'Contacto'}</span>

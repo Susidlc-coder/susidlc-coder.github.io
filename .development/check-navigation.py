@@ -52,7 +52,7 @@ for name in paths:
     menu.feed(html)
     if not menu.links: continue  # Redirects and documents without a site header.
     lang = 'en' if name.startswith('en/') or menu.links[0][0].startswith('/en/') else 'es'
-    expected = [(f'/{lang}/music.html', 'Music' if lang == 'en' else 'Música'), ('/quiz', 'Poems' if lang == 'en' else 'Poemas'), (f'/{lang}/pan-de-cada-dia/', 'Pan de Cada Día'), (f'/{lang}/morpheus/', 'Morpheus')]
+    expected = [(f'/{lang}/music.html', 'Music' if lang == 'en' else 'Música'), ('/quiz', 'Poems' if lang == 'en' else 'Poemas'), (f'/{lang}/pan-de-cada-dia/', 'Daily Bread' if lang == 'en' else 'Pan de Cada Día'), (f'/{lang}/morpheus/', 'Morpheus')]
     checked += 1
     if menu.links != expected: errors.append(f'{name}: {menu.links!r}')
 if errors:
