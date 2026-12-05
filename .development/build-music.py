@@ -4,6 +4,7 @@ import html
 import json
 import re
 import runpy
+from datetime import date
 from pathlib import Path
 from site_footer import STYLESHEET as FOOTER_STYLE, render as site_footer
 
@@ -38,7 +39,7 @@ def header():
 def page(title, description, route, image, content, data, structured):
     discovery_style = (
         '<link rel="stylesheet" href="/assets/music-discovery.css?v=20261111-discovery-1">'
-        '<link rel="stylesheet" href="/assets/sdlc-release.css?v=20261204">'
+        '<link rel="stylesheet" href="/assets/sdlc-release.css?v=20261205-ticket">'
     ) if route == '/music.html' else ''
     schema = json.dumps(structured, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     return f'''<!doctype html>
@@ -79,7 +80,16 @@ def main_page(data, manifest):
         title = esc(upcoming['title'])
         if upcoming.get('subtitle') and upcoming['title'].endswith(upcoming['subtitle']):
             title = esc(upcoming['title'][:-len(upcoming['subtitle'])].strip()) + ' <em>' + esc(upcoming['subtitle']) + '</em>'
-        content += f'''<section{anchor} class="upcoming-release wrap" aria-labelledby="upcoming-title"><div class="upcoming-copy"><p class="eyebrow release-label">{esc(upcoming.get("label", "UPCOMING ALBUM"))}</p><h2 id="upcoming-title">{title}</h2><p class="upcoming-status">{esc(upcoming['status'])}</p>{button}</div>{art}</section>'''
+        heading = f'<p class="eyebrow release-label">{esc(upcoming.get("label", "UPCOMING ALBUM"))}</p><h2 id="upcoming-title">{title}</h2>'
+        if upcoming.get('releaseDate'):
+            release_date = date.fromisoformat(upcoming['releaseDate'])
+            month = release_date.strftime('%B')
+            date_label = f'<time class="upcoming-status" datetime="{release_date.isoformat()}"><span>{month}</span> <b>{release_date.day}</b></time>'
+            image_url = upcoming['artwork']['src'].replace('\\', '\\\\').replace("'", "\\'")
+            art_style = f"--release-art: url('{image_url}')"
+            content += f'''<section{anchor} class="upcoming-release wrap release-ticket" aria-labelledby="upcoming-title" style="{esc(art_style)}"><div class="upcoming-copy">{heading}{button}</div>{date_label}{art}</section>'''
+        else:
+            content += f'''<section{anchor} class="upcoming-release wrap" aria-labelledby="upcoming-title"><div class="upcoming-copy">{heading}<p class="upcoming-status">{esc(upcoming['status'])}</p>{button}</div>{art}</section>'''
     order = data.get('collectionOrder', [a['id'] for a in data['albums']])
     albums = sorted(data['albums'], key=lambda a: order.index(a['id']) if a['id'] in order else len(order))
     cards = []

@@ -1,50 +1,102 @@
-#sdlc-12 {
+/* Boleto de estreno. The two cutouts expose the current page background. */
+.music-page .release-ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 42fr) minmax(0, 32fr) minmax(0, 26fr);
+  grid-template-rows: 1fr;
+  align-items: center;
+  min-height: 0;
+  height: 112px;
+  overflow: hidden;
+  isolation: isolate;
   background: #fff2cc;
-  color: #38271f;
-  grid-template-columns: minmax(0, 1fr) clamp(7.25rem, 28%, 21rem);
-  min-height: 0;
+  color: #39291f;
+  mask: radial-gradient(circle at 42% top, transparent 6px, #000 7px) top / 100% 51% no-repeat,
+        radial-gradient(circle at 42% bottom, transparent 6px, #000 7px) bottom / 100% 51% no-repeat;
 }
-#sdlc-12 .upcoming-copy {
-  grid-template-columns: 1fr;
-  gap: .25rem;
-  padding: .55rem clamp(1rem, 3vw, 2rem);
+.release-ticket .upcoming-copy {
+  display: block;
+  padding: 0 clamp(12px, 2.5vw, 32px);
 }
-#sdlc-12 .upcoming-copy h2 {font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.05}
-#sdlc-12 .release-label, #sdlc-12 .upcoming-status, #sdlc-12 h2 {color: #38271f; margin: 0}
-#sdlc-12 .upcoming-art {
+.music-page .release-ticket .release-label {
+  margin: 0;
+  color: inherit;
+  font: 400 11px/1.4 system-ui, sans-serif;
+  letter-spacing: .16em;
+}
+.music-page .release-ticket h2 {
+  margin: 6px 0 0;
+  color: inherit;
+  font: normal clamp(27px, 3.5vw, 45px)/1 Georgia, serif;
+  letter-spacing: -.045em;
+}
+.release-ticket .upcoming-status {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  height: 100%;
+  margin: 0;
+  border-inline-start: 1px dashed #977f56;
+  color: inherit;
+}
+.release-ticket .upcoming-status::before { content: none }
+.release-ticket .upcoming-status b { font: normal clamp(32px, 4vw, 54px)/1 Georgia, serif }
+.release-ticket .upcoming-status span { font: 400 15px/1.2 Georgia, serif }
+.music-page .release-ticket .upcoming-art {
+  height: 100%;
   min-height: 0;
-  padding: 4px 0;
+  min-width: 0;
+  padding: 0;
+  position: relative;
   display: grid;
   place-items: center;
-  background: #301f15;
-  position: relative;
   isolation: isolate;
   overflow: hidden;
+  background: #2d241d;
 }
-#sdlc-12 .upcoming-art::before {
+.release-ticket .upcoming-art::before {
   content: "";
   position: absolute;
-  inset: -14px;
+  inset: -10px;
   z-index: -1;
-  background: url("music/sdlc-12-arte.jpg") center 42% / cover;
-  filter: blur(12px);
-  opacity: .65;
+  background: var(--release-art) center 43% / cover;
+  filter: blur(10px);
+  opacity: .64;
 }
-#sdlc-12 .upcoming-art picture {width: clamp(5.25rem, 10vw, 6.375rem); display: block}
-#sdlc-12 .upcoming-art img {
-  display: block; width: 100%; height: auto; aspect-ratio: 1;
-  object-fit: cover; object-position: 50% 32%;
-  outline: 1px solid #fff2cc55; outline-offset: -1px;
+.release-ticket .upcoming-art picture { width: min(100px, 93%) }
+.music-page .release-ticket .upcoming-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center 32%;
+  outline: 1px solid #ebd7ad4d;
+  outline-offset: -1px;
 }
-@media (min-width: 721px) {
-  #sdlc-12 {position: relative}
-  #sdlc-12 .upcoming-status {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    font-size: clamp(.95rem, 1.4vw, 1.125rem);
-    white-space: nowrap;
+@media (max-width: 650px) {
+  .music-page .release-ticket {
+    grid-template-columns: minmax(0, 1fr) 26%;
+    grid-template-rows: auto auto;
+    height: 105px;
+    mask: none;
+  }
+  .release-ticket .upcoming-copy { align-self: end }
+  .release-ticket .upcoming-status {
+    grid-area: 2 / 1;
+    align-self: start;
+    justify-self: start;
+    height: auto;
+    margin: 5px 12px 0;
+    gap: 4px;
+    border: 0;
+    font: 400 16px/1.2 Georgia, serif;
+  }
+  .release-ticket .upcoming-status b, .release-ticket .upcoming-status span { font: inherit }
+  .release-ticket .upcoming-art {
+    grid-area: 1 / 2 / 3 / 3;
+    border-inline-start: 2px dashed #d8c69e;
   }
 }
 

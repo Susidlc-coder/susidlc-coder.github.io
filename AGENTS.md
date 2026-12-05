@@ -24,3 +24,7 @@ Older architecture and maintenance notes describe earlier site revisions. Curren
 ## Consistent site navigation
 
 Every public site header, including the Poemas gateway, interactive journey, and all ES/EN pages, must contain Música/Music, Poemas/Poems, Pan de Cada Día, and Morpheus in that order. Use localized section URLs and `/quiz` for Poemas. Preserve each section’s approved header colors. Poemas uses `poems-standard-header.css` with the shared portrait, gold wordmark, gold active/hover underline and 899px mobile breakpoint; retain its rose background. Before preview/publication, run `python3 .development/check-navigation.py` (or `--ref` with reviewed `--overlay` files for a clean release candidate). Update existing static headers and generators together when menu options change.
+
+## Plantilla de próximos estrenos musicales
+
+La plantilla aprobada para cada próximo álbum en Música es el **boleto de estreno**, clase `release-ticket`. Mantener el cuerpo amarillo #fff2cc, la perforación con muescas, el día destacado y la portada cuadrada a la derecha sobre el fondo tomado de ese mismo arte. La versión móvil coloca la fecha debajo del título. La referencia publicada es SDLC_12, en `assets/sdlc-release.css` y las páginas localizadas de Música. Para cada nuevo estreno, actualizar los datos en el catálogo, la fecha, el arte, el enlace del listón de Inicio y las dos versiones de idioma. Al retirar un aviso, conservar su plantilla y generador.

@@ -597,7 +597,7 @@
   "upcomingRelease": {
     "anchor": "sdlc-12",
     "title": "SDLC_12",
-    "status": "December 21",
+    "releaseDate": "2026-12-21",
     "showBanner": true,
     "artwork": {
       "src": "/assets/music/sdlc-12-arte.jpg",
