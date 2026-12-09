@@ -19,3 +19,7 @@ Unsplit chapters omit the visible Reading/Lectura caption and its wrapper, prese
 The current cover palette is metallic bronze/copper. Highlight phases run outer to inner (0, 0.9, 1.8 seconds) on a 5.5-second cycle; the caption credits Saint Teresa. The reading toolbar omits its visible mode label, keeps its accessible group name, and uses compact padding. Preserve the current copper release when making targeted edits; older styling scripts are historical snapshots.
 
 Reading buttons remain at the right edge, vertically balanced with 12px padding above and below. The chapter summary has no bottom margin; its bottom divider directly precedes the controls on chapters without video.
+
+## Latest video update · 2026-12-09
+
+The owner supplied https://youtu.be/hdLgEbDDvVw for Tercera Morada, capítulo 2 (key `3-2-0`). It appears before the reading toolbar in Spanish, English and the unlocalized fallback. The chapter contents entry shows Video. The homepage latest-video announcement points to this chapter, with localized book, dwelling and chapter context. This latest announcement supersedes the older chapter references above.
