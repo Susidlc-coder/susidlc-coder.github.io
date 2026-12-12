@@ -7,6 +7,8 @@ ROOT=Path(__file__).resolve().parents[1]
 catalog=json.loads((ROOT/'.development/morpheus-catalog.json').read_text())
 out=ROOT/'assets/morpheus/thumbs';out.mkdir(exist_ok=True)
 preferred={'17':1,'14':1,'15':1}
+curation=json.loads((ROOT/'.development/morpheus-curation.json').read_text())
+covers=curation.get('thumbnailArtworkIds',{})
 data={}
 for world in catalog['worlds']:
     sample=Image.new('RGB',(64,64*len(world['artworks'])))
@@ -26,10 +28,14 @@ for world in catalog['worlds']:
             if len(chosen)==5:break
         if len(chosen)==5:break
     chosen.sort(key=lambda rgb:.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2])
-    art=world['artworks'][preferred.get(world['number'],0)]
+    cover=covers.get(world['number'])
+    if cover:
+        art=next(a for a in world['artworks'] if a['id']==cover and cover not in curation['excludedArtworkIds'])
+    else:
+        art=world['artworks'][preferred.get(world['number'],0)]
     with Image.open(ROOT/art['src'].lstrip('/')) as image:
         thumb=ImageOps.contain(image.convert('RGB'),(160,160),Image.Resampling.LANCZOS)
-        path=out/(world['number']+'.webp');thumb.save(path,'WEBP',quality=74,method=6)
+        path=out/((cover or world['number'])+'.webp');thumb.save(path,'WEBP',quality=74,method=6)
     data[world['number']]={'colors':['#%02x%02x%02x'%rgb for rgb in chosen],
         'thumbnail':{'src':'/'+str(path.relative_to(ROOT)),'width':thumb.width,'height':thumb.height,'artwork':art['id']}}
 (ROOT/'.development/morpheus-index.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')

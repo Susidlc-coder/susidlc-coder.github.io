@@ -20,6 +20,10 @@ for original_id,new_id in edits.items():
  if not image.is_file():
   raise FileNotFoundError(image)
  art_by_id[new_id]={**art_by_id[original_id],'id':new_id,'src':f'/assets/morpheus/{new_id}.webp','bytes':image.stat().st_size}
+# A crop retains its artwork number and leaves the source asset untouched.
+for ident,crop in CURATION.get('displayCrops',{}).items():
+ image=ROOT/crop['src'].lstrip('/')
+ art_by_id[ident]={**art_by_id[ident],**crop,'bytes':image.stat().st_size}
 replacements={**edits,**moves}
 for w in C['worlds']:
  visible=[]

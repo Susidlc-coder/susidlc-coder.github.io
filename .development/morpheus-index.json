@@ -263,10 +263,10 @@
       "#d0cabd"
     ],
     "thumbnail": {
-      "src": "/assets/morpheus/thumbs/18.webp",
-      "width": 90,
+      "src": "/assets/morpheus/thumbs/18-002.webp",
+      "width": 120,
       "height": 160,
-      "artwork": "18-001"
+      "artwork": "18-002"
     }
   },
   "19": {
@@ -278,10 +278,10 @@
       "#cbc7bd"
     ],
     "thumbnail": {
-      "src": "/assets/morpheus/thumbs/19.webp",
+      "src": "/assets/morpheus/thumbs/19-005.webp",
       "width": 124,
       "height": 160,
-      "artwork": "19-001"
+      "artwork": "19-005"
     }
   }
 }
