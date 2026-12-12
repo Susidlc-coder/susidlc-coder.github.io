@@ -10,6 +10,9 @@ OUT=ROOT/'assets/morpheus'
 OUT.mkdir(parents=True,exist_ok=True)
 CAT=ROOT/'.development/morpheus-catalog.json'
 old=json.loads(CAT.read_text()) if CAT.exists() else {'worlds':[]}
+# Reserve the codes of the separately published edits during future imports.
+curation=json.loads((ROOT/'.development/morpheus-curation.json').read_text())
+reserved=set(curation.get('editedArtworkIds',{}).values())
 prior={w['name']:w for w in old['worlds']}
 SRGB=ImageCms.createProfile('sRGB')
 def slug(s):
@@ -31,6 +34,7 @@ for wi,folder in enumerate(folders,1):
  for i,path in enumerate(files,1):
   rel=str(path.relative_to(SOURCE)); ident=known.get(rel,{}).get('id')
   if ident is None:
+   while f'{number}-{next_art:03}' in reserved: next_art+=1
    ident=f'{number}-{next_art:03}'; next_art+=1
   dest=OUT/(ident+'.webp')
   with Image.open(path) as raw:

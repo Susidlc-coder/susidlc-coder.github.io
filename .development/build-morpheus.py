@@ -7,8 +7,28 @@ from site_footer import STYLESHEET as FOOTER_STYLE, render as site_footer
 ROOT=Path(__file__).resolve().parents[1]
 C=json.loads((ROOT/'.development/morpheus-catalog.json').read_text())
 CURATION=json.loads((ROOT/'.development/morpheus-curation.json').read_text())
+# The source catalog keeps the original files and their stable artwork IDs.
+# Each web edit has its source dimensions and a new ID. A move keeps its ID.
+art_by_id={a['id']:a for w in C['worlds'] for a in w['artworks']}
+edits=CURATION.get('editedArtworkIds',{})
+moves=CURATION.get('movesIntoVacatedSlots',{})
+hidden=set(CURATION['excludedArtworkIds'])
+for original_id,new_id in edits.items():
+ if new_id in art_by_id:
+  raise ValueError(f'Duplicate Morpheus artwork ID: {new_id}')
+ image=ROOT/'assets/morpheus'/f'{new_id}.webp'
+ if not image.is_file():
+  raise FileNotFoundError(image)
+ art_by_id[new_id]={**art_by_id[original_id],'id':new_id,'src':f'/assets/morpheus/{new_id}.webp','bytes':image.stat().st_size}
+replacements={**edits,**moves}
 for w in C['worlds']:
- w['artworks']=[a for a in w['artworks'] if a['id'] not in CURATION['excludedArtworkIds']]
+ visible=[]
+ for original in w['artworks']:
+  slot=original['id']
+  if slot in moves.values():continue
+  ident=replacements.get(slot,slot)
+  if ident not in hidden:visible.append(art_by_id[ident])
+ w['artworks']=visible
  order=CURATION['worldOrder'].get(w['number'],[])
  if order:w['artworks'].sort(key=lambda a:order.index(a['id']) if a['id'] in order else len(order))
 C['totalImages']=sum(len(w['artworks']) for w in C['worlds'])
